@@ -18,6 +18,7 @@ import org.springframework.security.oauth2.server.authorization.authentication.O
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2ClientAuthenticationToken;
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2TokenExchangeAuthenticationToken;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
+import org.springframework.security.oauth2.server.authorization.settings.ClientSettings;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
 import org.springframework.security.oauth2.server.authorization.context.AuthorizationServerContext;
 import org.springframework.security.oauth2.server.authorization.context.AuthorizationServerContextHolder;
@@ -224,6 +225,7 @@ class TokenExchangeAuthenticationProviderTest {
 				.authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
 				.redirectUri("http://localhost/callback")
 				.scope("openid")
+				.clientSettings(ClientSettings.builder().requireProofKey(false).build())
 				.build();
 		Authentication clientPrincipal = authenticatedClientPrincipal(client);
 		OAuth2TokenExchangeAuthenticationToken request = tokenExchangeRequest(clientPrincipal, ACCESS_TOKEN_TYPE, ACCESS_TOKEN_TYPE);

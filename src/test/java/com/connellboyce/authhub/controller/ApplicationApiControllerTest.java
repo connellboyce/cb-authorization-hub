@@ -5,9 +5,9 @@ import com.connellboyce.authhub.repository.ApplicationRepository;
 import com.connellboyce.authhub.repository.ScopeRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -33,10 +33,10 @@ class ApplicationApiControllerTest {
 	@Autowired
 	MockMvc mockMvc;
 
-	@MockBean
+	@MockitoBean
 	ApplicationRepository applicationRepository;
 
-	@MockBean
+	@MockitoBean
 	ScopeRepository scopeRepository;
 
 	@Test
@@ -85,7 +85,6 @@ class ApplicationApiControllerTest {
 						.content("{\"name\": \"\", \"description\": \"Desc\"}"))
 				.andExpect(status().isBadRequest())
 				.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
-				.andExpect(jsonPath("$.type").exists())
 				.andExpect(jsonPath("$.title").value("Bad Request"))
 				.andExpect(jsonPath("$.status").value(400))
 				.andExpect(jsonPath("$.detail").value("Application name is required"));

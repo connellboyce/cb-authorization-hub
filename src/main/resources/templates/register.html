@@ -1,66 +1,91 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="https://www.thymeleaf.org">
-<head>
-    <title th:text="#{register.title}">Register</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body>
-<div class="px-8 pt-16 lg:px-16">
-    <h1 class="text-white font-bold text-5xl lg:text-3xl mb-4">connell<span class="text-[#f9004d]">boyce</span>.com</h1>
-    <div class="bg-neutral-900 px-12 py-16 lg:py-8 rounded-lg w-fit">
-        <h2 class="text-white text-6xl lg:text-4xl font-semibold mb-16 lg:mb-8" th:text="#{register.heading}">create a user</h2>
-        <form th:action="@{/api/v1/user}" method="post" content="application/json">
-            <div>
-                <input type="text" name="username" th:placeholder="#{common.placeholder.username}" placeholder="Username" class="h-16 rounded-lg my-2 text-4xl lg:text-2xl"/>
-            </div>
-            <div>
-                <input type="password" name="password" th:placeholder="#{common.placeholder.password}" placeholder="Password" class="h-16 rounded-lg my-2 text-4xl lg:text-2xl"/>
-            </div>
-            <div>
-                <input type="email" name="email" th:placeholder="#{common.placeholder.email}" placeholder="E-Mail" class="h-16 rounded-lg my-2 text-4xl lg:text-2xl"/>
-            </div>
-            <div>
-                <input type="text" name="firstName" th:placeholder="#{common.placeholder.firstName}" placeholder="First Name" class="h-16 rounded-lg my-2 text-4xl lg:text-2xl"/>
-            </div>
-            <div>
-                <input type="text" name="lastName" th:placeholder="#{common.placeholder.lastName}" placeholder="Last Name" class="h-16 rounded-lg my-2 text-4xl lg:text-2xl"/>
-            </div>
-            <div class="error" th:if="${param.error}">
-                <p class="text-red-400 text-xl lg:text-lg" th:text="#{register.error.invalidInputs}">Invalid inputs.</p>
-            </div>
-            <p class="text-3xl lg:text-xl text-white my-8 lg:my-4" th:inline="text">[[#{register.terms.prefix}]] <a href="#" class="underline w-full max-w-1/3" th:text="#{common.termsOfService.linkText}">connellboyce.com terms of service</a>.</p>
-            <input class="bg-[#f9004d] border-4 font-bold hover:bg-black border-[#f9004d] py-2 px-4 rounded-xl text-white cursor-pointer text-5xl lg:text-3xl mt-8 lg:mt-4"
-                   type="submit"
-                   th:value="#{register.submit}"
-                   value="Register" />
-        </form>
-    </div>
-</div>
-</body>
-<script th:inline="javascript">
-    document.querySelector("form").addEventListener("submit", async function (e) {
-        e.preventDefault();
-        const data = {
-            username: this.username.value,
-            password: this.password.value,
-            email: this.email.value,
-            firstName: this.firstName.value,
-            lastName: this.lastName.value
-        };
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="https://www.thymeleaf.org" lang="en" class="h-full antialiased [scrollbar-gutter:stable]">
+<head th:replace="~{fragments/layout :: head(#{register.title})}"></head>
+<body class="flex min-h-full flex-col bg-background font-sans text-foreground">
+<header th:replace="~{fragments/layout :: header}"></header>
 
-        const res = await fetch("/api/v1/user", {
+<main class="flex flex-1 items-center justify-center px-4 py-16 md:px-16">
+    <div class="flex w-full max-w-md flex-col gap-8 rounded-3xl bg-background p-6 shadow-[0_0_48px_-12px] shadow-brand/40 md:p-8">
+        <div class="flex flex-col gap-2">
+            <h1 class="text-2xl font-bold" th:text="#{register.heading}">create an account</h1>
+            <p class="text-sm text-muted" th:text="#{register.subheading}">All fields are required.</p>
+        </div>
+
+        <div id="register-error" class="hidden">
+            <div th:replace="~{fragments/forms :: callout('warning', #{register.error.failed})}"></div>
+        </div>
+
+        <form id="register-form" class="flex flex-col gap-8">
+            <div class="flex flex-col gap-3">
+                <div th:replace="~{fragments/forms :: textInput('username', 'text', #{common.label.username}, 'username')}"></div>
+                <div th:replace="~{fragments/forms :: passwordInput('password', #{common.label.password}, 'new-password')}"></div>
+                <div class="flex flex-col gap-2">
+                    <div th:replace="~{fragments/forms :: passwordInput('confirmPassword', #{common.label.confirmPassword}, 'new-password')}"></div>
+                    <p id="confirmPassword-error" role="alert" class="hidden px-5 text-sm text-brand" th:text="#{register.error.passwordMismatch}">Passwords do not match.</p>
+                </div>
+            </div>
+            <div class="flex flex-col gap-3">
+                <div th:replace="~{fragments/forms :: textInput('email', 'email', #{common.label.email}, 'email')}"></div>
+                <div th:replace="~{fragments/forms :: textInput('firstName', 'text', #{common.label.firstName}, 'given-name')}"></div>
+                <div th:replace="~{fragments/forms :: textInput('lastName', 'text', #{common.label.lastName}, 'family-name')}"></div>
+            </div>
+            <p class="px-1 text-sm text-muted">
+                <span th:text="#{register.terms.prefix}">By registering, you agree to the</span>
+                <a href="#" class="text-foreground underline decoration-brand/50 underline-offset-4 transition-colors hover:text-brand" th:text="#{common.termsOfService.linkText}">connellboyce.com terms of service</a>.
+            </p>
+            <button th:replace="~{fragments/forms :: submit(#{register.submit})}"></button>
+        </form>
+
+        <p class="text-center text-sm text-muted">
+            <span th:text="#{register.hasAccount.prefix}">Already have an account?</span>
+            <a th:href="@{/login}" class="text-foreground underline decoration-brand/50 underline-offset-4 transition-colors hover:text-brand" th:text="#{register.hasAccount.linkText}">log in</a>
+        </p>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:inline="javascript">
+    const form = document.getElementById("register-form");
+    const confirmPassword = form.confirmPassword;
+    const mismatchError = document.getElementById("confirmPassword-error");
+    confirmPassword.setAttribute("aria-describedby", mismatchError.id);
+
+    const setMismatch = (mismatch) => {
+        if (mismatch) {
+            confirmPassword.setAttribute("aria-invalid", "true");
+        } else {
+            confirmPassword.removeAttribute("aria-invalid");
+        }
+        mismatchError.classList.toggle("hidden", !mismatch);
+    };
+
+    confirmPassword.addEventListener("input", () => setMismatch(false));
+
+    form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const error = document.getElementById("register-error");
+        error.classList.add("hidden");
+
+        if (this.password.value !== confirmPassword.value) {
+            setMismatch(true);
+            confirmPassword.focus();
+            return;
+        }
+
+        const { confirmPassword: _, ...user } = Object.fromEntries(new FormData(this));
+        const res = await fetch(/*[[@{/api/v1/user}]]*/ "/api/v1/user", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(data)
+            body: JSON.stringify(user)
         });
 
         if (res.ok) {
-            alert(/*[[#{register.js.successAlert}]]*/ "Successfully created user.")
-            window.location.href = "/login";
-        } else {
-            alert(/*[[#{register.js.failureAlert}]]*/ "User creation failed");
+            window.location.href = /*[[@{/login(registered)}]]*/ "/login?registered";
+            return;
         }
+        error.classList.remove("hidden");
     });
 </script>
+</body>
 </html>
