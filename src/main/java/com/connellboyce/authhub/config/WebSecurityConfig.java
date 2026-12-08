@@ -48,8 +48,7 @@ import org.springframework.security.oauth2.server.authorization.OAuth2TokenType;
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2TokenExchangeAuthenticationProvider;
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2TokenExchangeAuthenticationToken;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
-import org.springframework.security.oauth2.server.authorization.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration;
-import org.springframework.security.oauth2.server.authorization.config.annotation.web.configurers.OAuth2AuthorizationServerConfigurer;
+import org.springframework.security.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration;
 import org.springframework.security.oauth2.server.authorization.context.AuthorizationServerContextHolder;
 import org.springframework.security.oauth2.server.authorization.oidc.authentication.OidcUserInfoAuthenticationContext;
 import org.springframework.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
@@ -107,29 +106,33 @@ public class WebSecurityConfig {
 	                                                           JwtDecoder jwtDecoder,
 	                                                           RegisteredClientRepository registeredClientRepository)
 			throws Exception {
-		OAuth2AuthorizationServerConfiguration.applyDefaultSecurity(http);
-		http.getConfigurer(OAuth2AuthorizationServerConfigurer.class)
-				.authorizationServerMetadataEndpoint(metadata -> metadata
-						.authorizationServerMetadataCustomizer(builder -> builder.clientRegistrationEndpoint(clientRegistrationEndpoint()))
-				)
-				.oidc((oidc) -> oidc
-						.providerConfigurationEndpoint(providerConfiguration -> providerConfiguration
-								.providerConfigurationCustomizer(builder -> builder.clientRegistrationEndpoint(clientRegistrationEndpoint()))
-						)
-						.userInfoEndpoint((userInfo) -> userInfo
-								.userInfoMapper(oidcUserInfoMapper)
-						)
-				)
-				.tokenEndpoint(tokenEndpoint -> tokenEndpoint
-						.accessTokenRequestConverters(converters ->
-								converters.add(new OAuth2TokenExchangeAuthenticationConverter())
-						)
-						.authenticationProviders(providers -> {
-									providers.removeIf(OAuth2TokenExchangeAuthenticationProvider.class::isInstance);
-									providers.add(0, new TokenExchangeAuthenticationProvider(jwtDecoder, authorizationService, tokenGenerator, registeredClientRepository));
-								}
-						)
-				);
+		http
+				.oauth2AuthorizationServer(authorizationServer -> {
+					http.securityMatcher(authorizationServer.getEndpointsMatcher());
+					authorizationServer
+							.authorizationServerMetadataEndpoint(metadata -> metadata
+									.authorizationServerMetadataCustomizer(builder -> builder.clientRegistrationEndpoint(clientRegistrationEndpoint()))
+							)
+							.oidc((oidc) -> oidc
+									.providerConfigurationEndpoint(providerConfiguration -> providerConfiguration
+											.providerConfigurationCustomizer(builder -> builder.clientRegistrationEndpoint(clientRegistrationEndpoint()))
+									)
+									.userInfoEndpoint((userInfo) -> userInfo
+											.userInfoMapper(oidcUserInfoMapper)
+									)
+							)
+							.tokenEndpoint(tokenEndpoint -> tokenEndpoint
+									.accessTokenRequestConverters(converters ->
+											converters.add(new OAuth2TokenExchangeAuthenticationConverter())
+									)
+									.authenticationProviders(providers -> {
+												providers.removeIf(OAuth2TokenExchangeAuthenticationProvider.class::isInstance);
+												providers.add(0, new TokenExchangeAuthenticationProvider(jwtDecoder, authorizationService, tokenGenerator, registeredClientRepository));
+											}
+									)
+							);
+				})
+				.authorizeHttpRequests(authorize -> authorize.anyRequest().authenticated());
 		http
 				.exceptionHandling((exceptions) -> exceptions
 						.defaultAuthenticationEntryPointFor(

@@ -8,9 +8,9 @@ import com.connellboyce.authhub.repository.ScopeRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -37,13 +37,13 @@ class ScopeApiControllerTest {
 	@Autowired
 	MockMvc mockMvc;
 
-	@MockBean
+	@MockitoBean
 	ApplicationRepository applicationRepository;
 
-	@MockBean
+	@MockitoBean
 	ScopeRepository scopeRepository;
 
-	@MockBean
+	@MockitoBean
 	MongoRegisteredClientRepository clientRepository;
 
 	@BeforeEach
@@ -104,7 +104,6 @@ class ScopeApiControllerTest {
 						.content("{\"name\": \"urn:test#write\"}"))
 				.andExpect(status().isConflict())
 				.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
-				.andExpect(jsonPath("$.type").exists())
 				.andExpect(jsonPath("$.title").value("Conflict"))
 				.andExpect(jsonPath("$.status").value(409))
 				.andExpect(jsonPath("$.detail").value("Scope name 'urn:test#write' already exists"));

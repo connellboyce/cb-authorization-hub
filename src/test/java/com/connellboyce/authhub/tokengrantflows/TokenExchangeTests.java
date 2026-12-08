@@ -8,15 +8,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
+import org.springframework.security.oauth2.server.authorization.settings.ClientSettings;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -44,13 +45,13 @@ public class TokenExchangeTests {
 	@Autowired
 	private MockMvc mockMvc;
 
-	@MockBean
+	@MockitoBean
 	private RegisteredClientRepository registeredClientRepository;
 
-	@MockBean
+	@MockitoBean
 	private PasswordEncoder passwordEncoder;
 
-	@MockBean
+	@MockitoBean
 	private UserService userService;
 
 	private final String AUTHORIZE_ENDPOINT = "/oauth2/authorize";
@@ -83,6 +84,7 @@ public class TokenExchangeTests {
 				.scope("openid")
 				.scope("profile")
 				.scope("offline_access")
+				.clientSettings(ClientSettings.builder().requireProofKey(false).build())
 				.build();
 
 		when(registeredClientRepository.findByClientId(TEST_CLIENT_ID))
@@ -317,6 +319,7 @@ public class TokenExchangeTests {
 				.authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
 				.redirectUri(TEST_REDIRECT_URI)
 				.scope(TEST_SCOPE)
+				.clientSettings(ClientSettings.builder().requireProofKey(false).build())
 				.build();
 
 		when(registeredClientRepository.findByClientId(noExchangeGrantClientId))

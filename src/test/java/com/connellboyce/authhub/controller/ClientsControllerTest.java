@@ -5,9 +5,9 @@ import com.connellboyce.authhub.service.AuthUtilService;
 import com.connellboyce.authhub.service.ClientService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
 import org.springframework.test.context.ActiveProfiles;
@@ -32,13 +32,13 @@ class ClientsControllerTest {
     @Autowired
     MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     ClientService clientService;
 
-    @MockBean
+    @MockitoBean
     AuthUtilService authUtilService;
 
-    @MockBean
+    @MockitoBean
     Authentication authentication;
 
     @Test

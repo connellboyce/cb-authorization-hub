@@ -9,6 +9,7 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.Assert;
 
 import java.util.Set;
 import java.util.UUID;
@@ -23,6 +24,11 @@ public class UserServiceImpl implements UserService {
 	private PasswordEncoder passwordEncoder;
 
 	public UserDetails createUser(String username, String password, String email, String firstName, String lastName) throws IllegalArgumentException {
+		Assert.hasText(username, "Username is required");
+		Assert.hasText(password, "Password is required");
+		Assert.hasText(email, "Email is required");
+		Assert.hasText(firstName, "First name is required");
+		Assert.hasText(lastName, "Last name is required");
 		String id = String.valueOf(UUID.randomUUID());
 		CBUser newUser = new CBUser(
 				id,

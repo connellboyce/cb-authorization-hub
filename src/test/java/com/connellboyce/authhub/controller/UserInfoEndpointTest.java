@@ -1,20 +1,23 @@
 package com.connellboyce.authhub.controller;
 
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.authority.FactorGrantedAuthority;
 import com.connellboyce.authhub.model.dao.CBUser;
 import com.connellboyce.authhub.service.UserService;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
+import org.springframework.security.oauth2.server.authorization.settings.ClientSettings;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -48,13 +51,13 @@ public class UserInfoEndpointTest {
 	@Autowired
 	private MockMvc mockMvc;
 
-	@MockBean
+	@MockitoBean
 	private RegisteredClientRepository registeredClientRepository;
 
-	@MockBean
+	@MockitoBean
 	private PasswordEncoder passwordEncoder;
 
-	@MockBean
+	@MockitoBean
 	UserService userService;
 
 	@BeforeEach
@@ -72,6 +75,7 @@ public class UserInfoEndpointTest {
 				.scope("openid")
 				.scope("profile")
 				.scope("offline_access")
+				.clientSettings(ClientSettings.builder().requireProofKey(false).build())
 				.build();
 
 		Mockito.when(registeredClientRepository.findByClientId(TEST_CLIENT_ID))
@@ -117,7 +121,7 @@ public class UserInfoEndpointTest {
 							"client_id=" + TEST_CLIENT_ID + "&" +
 							"redirect_uri=" + TEST_REDIRECT_URI + "&" +
 							"scope=" + TEST_SCOPE + " " + OPENID_SCOPES)
-							.with(user("alice").password("password").roles("USER")))
+							.with(user("alice").password("password").authorities(new SimpleGrantedAuthority("ROLE_USER"), FactorGrantedAuthority.fromAuthority(FactorGrantedAuthority.PASSWORD_AUTHORITY))))
 					.andExpect(status().is3xxRedirection())
 					.andExpect(redirectedUrlPattern(TEST_REDIRECT_URI + "?code=**"))
 					.andReturn();

@@ -10,6 +10,7 @@ import com.nimbusds.jose.proc.SecurityContext;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.FactorGrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
@@ -95,7 +96,9 @@ class TokenCustomizationConfigTest {
 		OAuth2TokenCustomizer<JwtEncodingContext> customizer = config.tokenCustomizer(userService, jwkSource);
 
 		User user = new User("alice", "pass", List.of(new SimpleGrantedAuthority("ROLE_USER")));
-		Authentication principal = new UsernamePasswordAuthenticationToken(user, "pass", user.getAuthorities());
+		Authentication principal = new UsernamePasswordAuthenticationToken(user, "pass", List.of(
+				new SimpleGrantedAuthority("ROLE_USER"),
+				FactorGrantedAuthority.fromAuthority(FactorGrantedAuthority.PASSWORD_AUTHORITY)));
 
 		JwtEncodingContext context = contextFor(
 				OAuth2TokenType.ACCESS_TOKEN, principal, AuthorizationGrantType.CLIENT_CREDENTIALS, null, testClient());
@@ -139,7 +142,9 @@ class TokenCustomizationConfigTest {
 		OAuth2TokenCustomizer<JwtEncodingContext> customizer = config.tokenCustomizer(userService, jwkSource);
 
 		User user = new User("alice", "pass", List.of(new SimpleGrantedAuthority("ROLE_USER")));
-		Authentication principal = new UsernamePasswordAuthenticationToken(user, "pass", user.getAuthorities());
+		Authentication principal = new UsernamePasswordAuthenticationToken(user, "pass", List.of(
+				new SimpleGrantedAuthority("ROLE_USER"),
+				FactorGrantedAuthority.fromAuthority(FactorGrantedAuthority.PASSWORD_AUTHORITY)));
 
 		JwtEncodingContext context = contextFor(
 				new OAuth2TokenType(OidcParameterNames.ID_TOKEN), principal, AuthorizationGrantType.AUTHORIZATION_CODE, null, testClient());

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="https://www.thymeleaf.org">
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title}">Connell Boyce - Identity and Access Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;500;600;700&display=swap">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+    <style type="text/tailwindcss">
+        @theme {
+            --color-background: #000000;
+            --color-foreground: #ffffff;
+            --color-muted: rgb(255 255 255 / 0.6);
+            --color-brand: #f9004d;
+            --color-brand-soft: #ffd1de;
+            --font-sans: "Josefin Sans", sans-serif;
+        }
+
+        input:-webkit-autofill {
+            -webkit-text-fill-color: var(--color-foreground);
+            caret-color: var(--color-foreground);
+            transition: background-color 9999s ease-in-out 0s;
+        }
+    </style>
+</head>
+
+<body>
+
+<span th:fragment="wordmark(sizeClass)" class="font-bold tracking-tight" th:classappend="${sizeClass}">connell<span class="text-brand">boyce</span>.</span>
+
+<header th:fragment="header" class="sticky top-0 z-50 bg-background px-8 py-4 shadow-[0_12px_24px_-12px] shadow-brand/40 md:px-16 lg:px-24">
+    <div class="mx-auto flex max-w-6xl items-center">
+        <span th:replace="~{fragments/layout :: wordmark('text-2xl md:text-3xl')}"></span>
+    </div>
+</header>
+
+<footer th:fragment="footer" class="bg-background px-8 py-8 shadow-[0_-12px_24px_-12px] shadow-brand/40 md:px-16 lg:px-24">
+    <div class="mx-auto flex max-w-6xl flex-col items-center gap-6 text-center md:flex-row md:justify-between md:text-left">
+        <div class="flex flex-col gap-2">
+            <span th:replace="~{fragments/layout :: wordmark('text-xl')}"></span>
+            <p class="text-xs text-muted" th:text="#{common.footer.copyright(${#dates.year(#dates.createNow())})}">&copy; Connell Boyce. All rights reserved.</p>
+        </div>
+        <nav class="flex gap-6 text-sm text-muted">
+            <a href="#" class="transition-colors hover:text-brand" th:text="#{common.footer.termsOfService}">Terms of Service</a>
+            <a href="#" class="transition-colors hover:text-brand" th:text="#{common.footer.privacyPolicy}">Privacy Policy</a>
+        </nav>
+    </div>
+</footer>
+
+<th:block th:fragment="scripts">
+    <div id="cursor-glow" aria-hidden="true"
+         class="pointer-events-none fixed inset-0 z-[60] bg-radial-[200px_circle_at_var(--x)_var(--y)] from-foreground/[0.04] to-transparent opacity-0 transition-opacity duration-300 data-active:opacity-100"></div>
+    <script>
+        (() => {
+            const glow = document.getElementById("cursor-glow");
+            window.addEventListener("pointermove", (e) => {
+                if (e.pointerType !== "mouse") return;
+                glow.style.setProperty("--x", `${e.clientX}px`);
+                glow.style.setProperty("--y", `${e.clientY}px`);
+                glow.dataset.active = "";
+            });
+            document.documentElement.addEventListener("pointerleave", () => {
+                delete glow.dataset.active;
+            });
+
+            document.querySelectorAll("[data-password-toggle]").forEach((button) => {
+                const input = document.getElementById(button.getAttribute("aria-controls"));
+                button.addEventListener("click", () => {
+                    const reveal = input.type === "password";
+                    input.type = reveal ? "text" : "password";
+                    button.setAttribute("aria-label", reveal ? button.dataset.hideLabel : button.dataset.showLabel);
+                    button.querySelector("[data-icon='show']").classList.toggle("hidden", reveal);
+                    button.querySelector("[data-icon='hide']").classList.toggle("hidden", !reveal);
+                });
+            });
+        })();
+    </script>
+</th:block>
+
+</body>
+</html>

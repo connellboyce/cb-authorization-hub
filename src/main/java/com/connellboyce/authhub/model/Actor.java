@@ -2,8 +2,8 @@ package com.connellboyce.authhub.model;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder({ "sub", "typ", "act" })
@@ -34,7 +34,7 @@ public class Actor {
 			this.sub = parsed.sub;
 			this.typ = parsed.typ;
 			this.act = parsed.act;
-		} catch (JsonProcessingException e) {
+		} catch (JacksonException e) {
 			throw new IllegalArgumentException("Invalid actor string", e);
 		}
 	}
@@ -47,7 +47,7 @@ public class Actor {
 			} else {
 				return mapper.convertValue(claim, Actor.class);
 			}
-		} catch (JsonProcessingException e) {
+		} catch (JacksonException e) {
 			throw new IllegalArgumentException("Invalid actor claim", e);
 		}
 	}
@@ -56,7 +56,7 @@ public class Actor {
 	public String toString() {
 		try {
 			return mapper.writerWithDefaultPrettyPrinter().writeValueAsString(this);
-		} catch (JsonProcessingException e) {
+		} catch (JacksonException e) {
 			throw new RuntimeException(e);
 		}
 	}

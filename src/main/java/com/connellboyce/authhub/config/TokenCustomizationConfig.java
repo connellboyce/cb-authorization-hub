@@ -4,14 +4,14 @@ import com.connellboyce.authhub.grant.TokenType;
 import com.connellboyce.authhub.model.Actor;
 import com.connellboyce.authhub.model.ActorType;
 import com.connellboyce.authhub.service.UserService;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.FactorGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.oauth2.core.*;
 import org.springframework.security.oauth2.core.oidc.endpoint.OidcParameterNames;
@@ -28,7 +28,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static org.springframework.security.oauth2.server.authorization.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration.jwtDecoder;
+import static org.springframework.security.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration.jwtDecoder;
 
 @Configuration
 public class TokenCustomizationConfig {
@@ -39,7 +39,7 @@ public class TokenCustomizationConfig {
 		return context -> {
 			Authentication principal = context.getPrincipal();
 			if (OAuth2TokenType.ACCESS_TOKEN.equals(context.getTokenType())) {
-				Set<String> authorities = principal.getAuthorities().stream().map(GrantedAuthority::getAuthority)
+				Set<String> authorities = principal.getAuthorities().stream().filter(authority -> !(authority instanceof FactorGrantedAuthority)).map(GrantedAuthority::getAuthority)
 						.collect(Collectors.toSet());
 				context.getClaims().claim("role", authorities);
 				context.getClaims().claim("scope", String.join(" ", context.getAuthorizedScopes()));
@@ -54,7 +54,7 @@ public class TokenCustomizationConfig {
 				context.getClaims().subject(userService.getCBUserByUsername(principal.getName()).getId());
 				context.getClaims().claim("username", principal.getName());
 				context.getClaims().claim("amr", Set.of("pwd"));
-				Set<String> authorities = principal.getAuthorities().stream().map(GrantedAuthority::getAuthority)
+				Set<String> authorities = principal.getAuthorities().stream().filter(authority -> !(authority instanceof FactorGrantedAuthority)).map(GrantedAuthority::getAuthority)
 						.collect(Collectors.toSet());
 				context.getClaims().claim("role", authorities);
 			}
@@ -94,10 +94,7 @@ public class TokenCustomizationConfig {
 						existingActor
 				);
 
-				ObjectMapper mapper = new ObjectMapper()
-						.setSerializationInclusion(JsonInclude.Include.NON_NULL);
-
-				Map<String, Object> actorMap = mapper.convertValue(actor, Map.class);
+				Map<String, Object> actorMap = new ObjectMapper().convertValue(actor, Map.class);
 
 				context.getClaims().claim("act", actorMap);
 			}

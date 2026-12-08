@@ -1,14 +1,16 @@
 package com.connellboyce.authhub.tokengrantflows;
 
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.authority.FactorGrantedAuthority;
 import com.connellboyce.authhub.model.dao.CBUser;
 import com.connellboyce.authhub.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
@@ -42,13 +44,13 @@ public class AuthorizationCodeTests {
 	@Autowired
 	private MockMvc mockMvc;
 
-	@MockBean
+	@MockitoBean
 	private RegisteredClientRepository registeredClientRepository;
 
-	@MockBean
+	@MockitoBean
 	private PasswordEncoder passwordEncoder;
 
-	@MockBean
+	@MockitoBean
 	private UserService userService;
 
 	private final String AUTHORIZE_ENDPOINT = "/oauth2/authorize";
@@ -77,6 +79,7 @@ public class AuthorizationCodeTests {
 				.scope("openid")
 				.scope("profile")
 				.scope("offline_access")
+				.clientSettings(ClientSettings.builder().requireProofKey(false).build())
 				.build();
 
 		when(registeredClientRepository.findByClientId(TEST_CLIENT_ID))
@@ -93,7 +96,7 @@ public class AuthorizationCodeTests {
 							"scope=" + TEST_SCOPE)
 					)
 					.andExpect(status().is(302))
-					.andExpect(redirectedUrlPattern("**/login"));
+					.andExpect(redirectedUrl("/login"));
 		} catch (Exception e) {
 			fail("Exception during test execution: " + e.getMessage());
 		}
@@ -110,7 +113,7 @@ public class AuthorizationCodeTests {
 							"scope=" + TEST_SCOPE)
 					)
 					.andExpect(status().is(302))
-					.andExpect(redirectedUrlPattern("**/login"));
+					.andExpect(redirectedUrl("/login"));
 		} catch (Exception e) {
 			fail("Exception during test execution: " + e.getMessage());
 		}
@@ -169,7 +172,7 @@ public class AuthorizationCodeTests {
 							"client_id=" + TEST_CLIENT_ID + "&" +
 							"redirect_uri=" + TEST_REDIRECT_URI + "&" +
 							"scope=" + TEST_SCOPE)
-						.with(user("alice").password("password").roles("USER")))
+						.with(user("alice").password("password").authorities(new SimpleGrantedAuthority("ROLE_USER"), FactorGrantedAuthority.fromAuthority(FactorGrantedAuthority.PASSWORD_AUTHORITY))))
 				.andExpect(status().is3xxRedirection())
 				.andExpect(redirectedUrlPattern(TEST_REDIRECT_URI + "?code=**"));
 		} catch (Exception e) {
@@ -186,7 +189,7 @@ public class AuthorizationCodeTests {
 							"redirect_uri=" + TEST_REDIRECT_URI + "&" +
 							"state=" + TEST_STATE + "&" +
 							"scope=" + TEST_SCOPE)
-						.with(user("alice").password("password").roles("USER")))
+						.with(user("alice").password("password").authorities(new SimpleGrantedAuthority("ROLE_USER"), FactorGrantedAuthority.fromAuthority(FactorGrantedAuthority.PASSWORD_AUTHORITY))))
 				.andExpect(status().is3xxRedirection())
 				.andExpect(redirectedUrlPattern(TEST_REDIRECT_URI + "?code=**"));
 		} catch (Exception e) {
@@ -205,7 +208,7 @@ public class AuthorizationCodeTests {
 							"client_id=" + TEST_CLIENT_ID + "&" +
 							"redirect_uri=" + TEST_REDIRECT_URI + "&" +
 							"scope=" + TEST_SCOPE)
-							.with(user("alice").password("password").roles("USER")))
+							.with(user("alice").password("password").authorities(new SimpleGrantedAuthority("ROLE_USER"), FactorGrantedAuthority.fromAuthority(FactorGrantedAuthority.PASSWORD_AUTHORITY))))
 					.andExpect(status().is3xxRedirection())
 					.andExpect(redirectedUrlPattern(TEST_REDIRECT_URI + "?code=**"))
 					.andReturn();
@@ -251,7 +254,7 @@ public class AuthorizationCodeTests {
 							"redirect_uri=" + TEST_REDIRECT_URI + "&" +
 							"state=" + TEST_STATE + "&" +
 							"scope=" + TEST_SCOPE)
-							.with(user("alice").password("password").roles("USER")))
+							.with(user("alice").password("password").authorities(new SimpleGrantedAuthority("ROLE_USER"), FactorGrantedAuthority.fromAuthority(FactorGrantedAuthority.PASSWORD_AUTHORITY))))
 					.andExpect(status().is3xxRedirection())
 					.andExpect(redirectedUrlPattern(TEST_REDIRECT_URI + "?code=**"))
 					.andReturn();
@@ -299,7 +302,7 @@ public class AuthorizationCodeTests {
 							"client_id=" + TEST_CLIENT_ID + "&" +
 							"redirect_uri=" + TEST_REDIRECT_URI + "&" +
 							"scope=" + TEST_SCOPE + " " + OPENID_SCOPES)
-							.with(user("alice").password("password").roles("USER")))
+							.with(user("alice").password("password").authorities(new SimpleGrantedAuthority("ROLE_USER"), FactorGrantedAuthority.fromAuthority(FactorGrantedAuthority.PASSWORD_AUTHORITY))))
 					.andExpect(status().is3xxRedirection())
 					.andExpect(redirectedUrlPattern(TEST_REDIRECT_URI + "?code=**"))
 					.andReturn();
@@ -344,7 +347,7 @@ public class AuthorizationCodeTests {
 							"client_id=" + TEST_CLIENT_ID + "&" +
 							"redirect_uri=" + TEST_REDIRECT_URI + "&" +
 							"scope=" + TEST_SCOPE + " " + REFRESH_SCOPE)
-							.with(user("alice").password("password").roles("USER")))
+							.with(user("alice").password("password").authorities(new SimpleGrantedAuthority("ROLE_USER"), FactorGrantedAuthority.fromAuthority(FactorGrantedAuthority.PASSWORD_AUTHORITY))))
 					.andExpect(status().is3xxRedirection())
 					.andExpect(redirectedUrlPattern(TEST_REDIRECT_URI + "?code=**"))
 					.andReturn();
@@ -390,7 +393,7 @@ public class AuthorizationCodeTests {
 							"client_id=" + TEST_CLIENT_ID + "&" +
 							"redirect_uri=" + TEST_REDIRECT_URI + "&" +
 							"scope=" + TEST_SCOPE)
-							.with(user("alice").password("password").roles("USER")))
+							.with(user("alice").password("password").authorities(new SimpleGrantedAuthority("ROLE_USER"), FactorGrantedAuthority.fromAuthority(FactorGrantedAuthority.PASSWORD_AUTHORITY))))
 					.andExpect(status().is3xxRedirection())
 					.andExpect(redirectedUrlPattern(TEST_REDIRECT_URI + "?code=**"))
 					.andReturn();
@@ -437,6 +440,7 @@ public class AuthorizationCodeTests {
 				.authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
 				.redirectUri(TEST_REDIRECT_URI)
 				.scope(TEST_SCOPE)
+				.clientSettings(ClientSettings.builder().requireProofKey(false).build())
 				.build();
 
 		when(registeredClientRepository.findByClientId(postOnlyClientId))
@@ -472,6 +476,7 @@ public class AuthorizationCodeTests {
 				.authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
 				.redirectUri(TEST_REDIRECT_URI)
 				.scope(TEST_SCOPE)
+				.clientSettings(ClientSettings.builder().requireProofKey(false).build())
 				.build();
 
 		when(registeredClientRepository.findByClientId(basicOnlyClientId))
@@ -504,7 +509,7 @@ public class AuthorizationCodeTests {
 							"client_id=" + TEST_CLIENT_ID + "&" +
 							"redirect_uri=" + TEST_REDIRECT_URI + "&" +
 							"scope=" + TEST_SCOPE)
-							.with(user("alice").password("password").roles("USER")))
+							.with(user("alice").password("password").authorities(new SimpleGrantedAuthority("ROLE_USER"), FactorGrantedAuthority.fromAuthority(FactorGrantedAuthority.PASSWORD_AUTHORITY))))
 					.andExpect(status().is3xxRedirection())
 					.andExpect(redirectedUrlPattern(TEST_REDIRECT_URI + "?code=**"))
 					.andReturn();
@@ -577,7 +582,7 @@ public class AuthorizationCodeTests {
 							"code_challenge=" + codeChallenge + "&" +
 							"code_challenge_method=S256" + "&" +
 							"scope=" + TEST_SCOPE)
-							.with(user("alice").password("password").roles("USER")))
+							.with(user("alice").password("password").authorities(new SimpleGrantedAuthority("ROLE_USER"), FactorGrantedAuthority.fromAuthority(FactorGrantedAuthority.PASSWORD_AUTHORITY))))
 					.andExpect(status().is3xxRedirection())
 					.andExpect(redirectedUrlPattern(TEST_REDIRECT_URI + "?code=**"))
 					.andReturn();
@@ -634,7 +639,7 @@ public class AuthorizationCodeTests {
 							"code_challenge=" + codeChallenge + "&" +
 							"code_challenge_method=S256" + "&" +
 							"scope=" + TEST_SCOPE)
-							.with(user("alice").password("password").roles("USER")))
+							.with(user("alice").password("password").authorities(new SimpleGrantedAuthority("ROLE_USER"), FactorGrantedAuthority.fromAuthority(FactorGrantedAuthority.PASSWORD_AUTHORITY))))
 					.andExpect(status().is3xxRedirection())
 					.andExpect(redirectedUrlPattern(TEST_REDIRECT_URI + "?code=**"))
 					.andReturn();
@@ -692,7 +697,7 @@ public class AuthorizationCodeTests {
 							"code_challenge=" + codeChallenge + "&" +
 							"code_challenge_method=S256" + "&" +
 							"scope=" + TEST_SCOPE)
-							.with(user("alice").password("password").roles("USER")))
+							.with(user("alice").password("password").authorities(new SimpleGrantedAuthority("ROLE_USER"), FactorGrantedAuthority.fromAuthority(FactorGrantedAuthority.PASSWORD_AUTHORITY))))
 					.andExpect(status().is3xxRedirection())
 					.andExpect(redirectedUrlPattern(TEST_REDIRECT_URI + "?code=**"))
 					.andReturn();

@@ -5,9 +5,9 @@ import com.connellboyce.authhub.service.ApplicationService;
 import com.connellboyce.authhub.service.AuthUtilService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.security.core.Authentication;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -30,13 +30,13 @@ class ApplicationsControllerTest {
     @Autowired
     MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     ApplicationService applicationService;
 
-    @MockBean
+    @MockitoBean
     AuthUtilService authUtilService;
 
-    @MockBean
+    @MockitoBean
     Authentication authentication;
 
     @Test
@@ -108,7 +108,7 @@ class ApplicationsControllerTest {
                             .param("applicationName", "My App")
                             .param("description", "Test description"))
                     .andExpect(status().is3xxRedirection())
-                    .andExpect(redirectedUrlPattern("**/login"));
+                    .andExpect(redirectedUrl("/login"));
         } catch (Exception e) {
             fail("Encountered exception when creating an application: " + e.getMessage());
         }
